@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Formi — мои заказы</title>
-  <link rel="stylesheet" href="styles.css?v=3d-1">
+  <link rel="stylesheet" href="styles.css?v=order-page-4">
 </head>
 <body class="orders-page">
   <header class="topbar">
@@ -28,12 +28,17 @@
     </section>
     <section id="ordersPanel" hidden>
       <div class="orders-toolbar"><p id="ordersCount"></p><button class="ghost-button" id="refreshButton" type="button">Обновить</button></div>
+      <div class="order-filters" role="group" aria-label="Фильтр заказов">
+        <button class="filter-button active" type="button" data-filter="all">Все</button>
+        <button class="filter-button" type="button" data-filter="self">Сам печатает</button>
+        <button class="filter-button" type="button" data-filter="order">Печатаем мы</button>
+      </div>
       <div class="orders-grid" id="ordersList"></div>
       <div class="empty-state" id="emptyState" hidden><span>◇</span><h2>Заказов пока нет</h2><p>Они появятся здесь после отправки с витрины.</p></div>
       <p class="form-status" id="ordersStatus" role="status" aria-live="polite"></p>
     </section>
   </main>
   <script src="ai.js?v=1"></script>
-  <script src="orders.js?v=u-kdcgdyns-preview-1"></script>
+  <script src="orders.js?v=u-kdcgdyns-order-page-3"></script>
 </body>
 </html>

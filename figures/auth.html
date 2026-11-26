@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Личный кабинет Formi">
+  <title>Formi — мои заказы</title>
+  <link rel="stylesheet" href="styles.css?v=order-details-1">
+</head>
+<body class="auth-page">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span>F</span> Formi</a>
+    <a class="top-link" href="index.html#order">Создать фигурку</a>
+  </header>
+
+  <main class="auth-shell section">
+    <section class="auth-intro">
+      <h1>Мои заказы</h1>
+      <p id="authIntro">Войди или создай аккаунт, чтобы видеть сохранённые заказы.</p>
+    </section>
+
+    <section class="auth-forms" id="authForms">
+      <div class="auth-switch" role="group" aria-label="Вход и регистрация">
+        <button class="ghost-button" id="showLogin" type="button" aria-controls="loginForm" aria-pressed="true">Войти</button>
+        <button class="ghost-button" id="showRegister" type="button" aria-controls="registerForm" aria-pressed="false">Создать аккаунт</button>
+      </div>
+      <form class="auth-card" id="loginForm">
+        <label for="loginName">Ник</label>
+        <input id="loginName" name="username" autocomplete="username" required minlength="3" maxlength="24">
+        <label for="loginPassword">Пароль</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8">
+        <button class="button primary" type="submit">Войти</button>
+        <p class="form-status" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+
+      <form class="auth-card" id="registerForm" hidden>
+        <label for="registerName">Придумай ник</label>
+        <input id="registerName" name="username" autocomplete="username" aria-describedby="registerNameHint" required minlength="3" maxlength="24">
+        <small id="registerNameHint">3–24 символа. Можно буквы, цифры, дефис и подчёркивание. Не используй личные данные.</small>
+        <label for="registerPassword">Придумай пароль</label>
+        <input id="registerPassword" name="new-password" type="password" autocomplete="new-password" aria-describedby="registerPasswordHint" required minlength="8">
+        <small id="registerPasswordHint">Минимум 8 символов.</small>
+        <label for="registerPasswordAgain">Повтори пароль</label>
+        <input id="registerPasswordAgain" name="new-password-again" type="password" autocomplete="new-password" required minlength="8">
+        <button class="button primary" type="submit">Создать аккаунт</button>
+        <p class="form-status" id="registerMessage" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="account-panel" id="accountPanel" hidden>
+      <div class="account-heading">
+        <p id="accountName"></p>
+        <button class="ghost-button" id="logoutButton" type="button">Выйти</button>
+      </div>
+      <div class="account-orders" id="accountOrders"></div>
+      <div class="empty-state" id="accountEmpty" hidden><h2>Заказов пока нет</h2><p>Открой свой заказ и нажми «Добавить в мои заказы».</p><a class="ghost-button" href="index.html#order">Создать фигурку</a></div>
+      <p class="form-status" id="accountMessage" role="status" aria-live="polite"></p>
+      <section class="account-game" id="accountGame">
+        <div class="game-copy">
+          <p class="result-label">МИНИ-ИГРА</p>
+          <h3>Побег из 3D-лабиринта</h3>
+          <p>Собери все звёзды своей моделькой и не попадись красному глюку.</p>
+          <div class="game-score"><span>Звёзды <b id="gameScore">0 / 0</b></span><button type="button" id="restartGame">Начать заново</button></div>
+          <p class="game-message" id="gameMessage" role="status" aria-live="polite">Выбери игровое поле и управляй стрелками или WASD</p>
+        </div>
+        <div class="game-area">
+          <div class="game-board" id="gameBoard" role="application" tabindex="0" aria-label="Лабиринт: собери звёзды и избегай глюка" aria-describedby="gameMessage"></div>
+          <div class="game-controls" aria-label="Управление игрой">
+            <button type="button" data-move="up" aria-label="Вверх">▲</button>
+            <button type="button" data-move="left" aria-label="Влево">◀</button>
+            <button type="button" data-move="down" aria-label="Вниз">▼</button>
+            <button type="button" data-move="right" aria-label="Вправо">▶</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="order-info.js?v=1"></script>
+  <script src="auth-common.js?v=order-preview-1"></script>
+  <script src="order-status.js?v=1"></script>
+  <script src="order-game.js?v=my-orders-1"></script>
+  <script src="auth.js?v=order-details-1"></script>
+</body>
+</html>

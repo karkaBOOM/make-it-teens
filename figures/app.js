@@ -1,4 +1,5 @@
 const ORDERS_URL = "https://teens.make-it.kz/api/data/u-kdcgdyns/_orders";
+const DATA_URL = "https://teens.make-it.kz/api/data/u-kdcgdyns";
 const FILES_URL = "https://teens.make-it.kz/api/files/u-kdcgdyns";
 const PREVIEW_URL = "https://teens.make-it.kz/api/preview/u-kdcgdyns";
 
@@ -23,16 +24,41 @@ const brushSize = document.querySelector("#brushSize");
 const eraserButton = document.querySelector("#eraserButton");
 const clearDrawingButton = document.querySelector("#clearDrawingButton");
 const colorButtons = [...document.querySelectorAll(".color-dot")];
+const orderSection = document.querySelector("#order");
+const orderResult = document.querySelector("#orderResult");
+const resultTitle = document.querySelector("#resultTitle");
+const resultOrderNumber = document.querySelector("#resultOrderNumber");
+const resultSourceImageBox = document.querySelector("#resultSourceImageBox");
+const resultSourceImage = document.querySelector("#resultSourceImage");
+const resultSourceType = document.querySelector("#resultSourceType");
+const resultPrintChoice = document.querySelector("#resultPrintChoice");
+const resultDescriptionRow = document.querySelector("#resultDescriptionRow");
+const resultDescription = document.querySelector("#resultDescription");
+const resultOrderNoteRow = document.querySelector("#resultOrderNoteRow");
+const resultOrderNote = document.querySelector("#resultOrderNote");
+const resultProgress = document.querySelector("#resultProgress");
+const resultPreviewBlock = document.querySelector("#resultPreviewBlock");
+const resultPreviewImage = document.querySelector("#resultPreviewImage");
+const resultNote = document.querySelector("#resultNote");
+const resultAccountNote = document.querySelector("#resultAccountNote");
+const createAnotherButton = document.querySelector("#createAnotherButton");
+const resultOrderLink = document.querySelector("#resultOrderLink");
+const copyOrderLinkButton = document.querySelector("#copyOrderLinkButton");
+const lastOrderLink = document.querySelector("#lastOrderLink");
 let drawing = false;
 let drawingTouched = false;
 let drawingColor = "#17172b";
 let erasing = false;
+let activeResultImageUrl = "";
 
 sourceInputs.forEach(input => input.addEventListener("change", updateSourceFields));
 imageInput.addEventListener("change", showPreview);
 descriptionInput.addEventListener("input", () => { descriptionCount.textContent = descriptionInput.value.length; });
 form.addEventListener("submit", submitOrder);
+createAnotherButton.addEventListener("click", startAnotherOrder);
+copyOrderLinkButton.addEventListener("click", copyCurrentOrderLink);
 setupDrawing();
+restoreLastOrderLink();
 
 function updateSourceFields() {
   const sourceType = selected("sourceType");
@@ -134,7 +160,9 @@ async function submitOrder(event) {
   const sourceType = selected("sourceType");
   const printChoice = selected("printChoice");
   const description = descriptionInput.value.trim();
+  const note = noteInput.value.trim();
   const originalFile = imageInput.files[0];
+  const account = window.FormiAuth.currentUser();
 
   if (sourceType === "description" && !description) return setStatus("Опиши фигурку, которую хочешь создать.", "error");
   if (sourceType === "photo" && !originalFile) return setStatus("Добавь картинку для заказа.", "error");
@@ -147,6 +175,8 @@ async function submitOrder(event) {
   clientPreviewCard.hidden = true;
 
   try {
+    const accessKey = createAccessKey();
+    const statusCollection = orderStatusCollection(accessKey);
     const imageBlob = sourceType === "description"
       ? await descriptionCard(description)
       : sourceType === "drawing"
@@ -156,7 +186,6 @@ async function submitOrder(event) {
     const imageData = imageId ? "" : await compactImageData(imageBlob);
     let previewId = "";
     let previewImage = "";
-    let previewFailed = false;
     if (imageId) {
       setStatus("AI дорисовывает будущую фигурку…");
       try {
@@ -165,22 +194,17 @@ async function submitOrder(event) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             instruction: window.PREVIEW_INSTRUCTION,
-            text: [description, noteInput.value.trim()].filter(Boolean).join(". ") || "Фигурка по картинке покупателя",
+            text: [description, note].filter(Boolean).join(". ") || "Фигурка по картинке покупателя",
             image: imageId
           })
         });
         const previewData = await readJson(previewResponse);
         const skipped = previewData.error === "skip" || previewData.result?.error === "skip";
-        if (!previewResponse.ok || !previewData.ok || skipped) previewFailed = true;
-        else {
+        if (previewResponse.ok && previewData.ok && !skipped) {
           previewId = previewData.id || "";
           previewImage = previewData.image || "";
         }
-      } catch {
-        previewFailed = true;
-      }
-    } else {
-      previewFailed = true;
+      } catch { /* Заказ можно отправить, даже когда превью недоступно. */ }
     }
     setStatus("Сохраняю заказ…");
     const response = await fetch(ORDERS_URL, {
@@ -190,30 +214,220 @@ async function submitOrder(event) {
         sourceType,
         description,
         printChoice,
-        note: noteInput.value.trim(),
+        note,
         imageId,
         imageData,
         previewId,
+        statusCollection,
         createdAt: new Date().toISOString()
       })
     });
     const data = await readJson(response);
     if (!response.ok || !data.ok) throw serverError(response.status, data);
     const orderNumber = String(data.id || "").slice(-8).toUpperCase();
+    const orderLink = customerOrderUrl(accessKey);
+    const customerOrder = {
+      key: accessKey,
+      orderNumber,
+      createdAt: new Date().toISOString(),
+      sourceType,
+      summary: description || note
+    };
+    customerOrder.preview = await recentOrderPreview(previewImage);
+    rememberCustomerOrder(customerOrder);
+    const accountSave = saveNewOrderToAccount(customerOrder, account);
+    let statusSaved = true;
+    try {
+      await postCustomerStatus(statusCollection, {
+        status: "accepted",
+        orderNumber: orderNumber || "СОХРАНЁН",
+        printChoice,
+        createdAt: customerOrder.createdAt
+      });
+    } catch {
+      statusSaved = false;
+    }
+    showOrderResult({
+      orderNumber,
+      sourceType,
+      printChoice,
+      description,
+      note,
+      imageBlob,
+      previewImage,
+      orderLink,
+      statusSaved,
+      accountSave: await accountSave
+    });
     form.reset();
     updateSourceFields();
     clearPreview();
     clearDrawing();
     descriptionCount.textContent = "0";
-    const shown = showClientPreview(previewImage);
-    const previewNote = shown ? " Превью готово ниже." : previewFailed ? " Превью сейчас не получилось, но заказ сохранён." : "";
-    setStatus(`Заказ принят! Номер: ${orderNumber || "сохранён"}. Запиши его, чтобы не потерять.${previewNote}`, "success");
+    setStatus("");
   } catch (error) {
     setStatus(friendlyError(error), "error");
   } finally {
     submitButton.disabled = false;
     submitButton.innerHTML = "Отправить заказ <span>→</span>";
   }
+}
+
+function showOrderResult(order) {
+  if (activeResultImageUrl) URL.revokeObjectURL(activeResultImageUrl);
+  const hasSourceImage = order.sourceType !== "description" && Boolean(order.imageBlob);
+  activeResultImageUrl = hasSourceImage ? URL.createObjectURL(order.imageBlob) : "";
+  resultSourceImageBox.hidden = !hasSourceImage;
+  if (hasSourceImage) resultSourceImage.src = activeResultImageUrl;
+  else resultSourceImage.removeAttribute("src");
+  resultOrderNumber.hidden = !order.orderNumber;
+  resultOrderNumber.textContent = order.orderNumber ? `№ ${order.orderNumber}` : "";
+  resultSourceType.textContent = ({ photo: "Фото", description: "Описание", drawing: "Рисунок" })[order.sourceType] || "Идея";
+  resultPrintChoice.textContent = order.printChoice === "self" ? "Печатаю самостоятельно" : "Заказать печать у нас";
+  resultDescriptionRow.hidden = !order.description;
+  resultDescription.textContent = order.description || "";
+  resultOrderNoteRow.hidden = !order.note || order.note === order.description;
+  resultOrderNote.textContent = resultOrderNoteRow.hidden ? "" : order.note;
+  resultOrderLink.href = order.orderLink;
+  resultOrderLink.dataset.orderUrl = order.orderLink;
+
+  const previewSrc = safePreviewSource(order.previewImage);
+  resultPreviewBlock.hidden = !previewSrc;
+  if (previewSrc) resultPreviewImage.src = previewSrc;
+  else resultPreviewImage.removeAttribute("src");
+
+  resultNote.hidden = order.statusSaved;
+  resultNote.textContent = order.statusSaved ? "" : "Статус пока недоступен. Скопируй ссылку и открой её через минуту.";
+  resultAccountNote.hidden = order.accountSave === null;
+  resultAccountNote.classList.toggle("success", order.accountSave === true);
+  resultAccountNote.classList.toggle("error", order.accountSave === false || order.accountSave === "preview-local");
+  resultAccountNote.textContent = order.accountSave === true
+    ? "Заказ появился в разделе «Мои заказы»."
+    : order.accountSave === "preview-local"
+      ? "Заказ добавлен. Превью пока доступно в этом браузере."
+      : order.accountSave === false
+      ? "Не удалось добавить заказ в аккаунт. Открой его и нажми «Добавить в мои заказы»."
+      : "";
+  renderProgress(order.printChoice === "self");
+
+  orderSection.hidden = true;
+  orderResult.hidden = false;
+  resultTitle.focus({ preventScroll: true });
+  orderResult.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function createAccessKey() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
+function customerOrderUrl(accessKey) {
+  const url = new URL("order.html", window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("key", accessKey);
+  return url.href;
+}
+
+function rememberCustomerOrder(order) {
+  const recent = window.FormiOrderInfo.readRecent().filter(item => item.key !== order.key);
+  try {
+    localStorage.setItem(window.FormiOrderInfo.storageKey, JSON.stringify([order, ...recent].slice(0, 10)));
+  } catch { /* Ссылка всё равно доступна на экране подтверждения. */ }
+  lastOrderLink.href = customerOrderUrl(order.key);
+  lastOrderLink.hidden = false;
+}
+
+async function recentOrderPreview(value) {
+  const image = safePreviewSource(value);
+  const safe = window.FormiOrderInfo.previewSource(image);
+  if (safe || !/^data:image\/(jpeg|png|webp);base64,/i.test(image)) return safe;
+  try {
+    const thumbnail = await compactImageData(await (await fetch(image)).blob());
+    return window.FormiOrderInfo.previewSource(thumbnail);
+  } catch { return ""; }
+}
+
+async function saveNewOrderToAccount(order, account) {
+  if (!account) return null;
+  if (window.FormiAuth.currentUser() !== account) return false;
+  try {
+    if (!await window.FormiAuth.addOrder(order)) return false;
+  } catch {
+    return false;
+  }
+  if (!order.preview) return true;
+  try {
+    if (await window.FormiAuth.saveOrderPreview(order.key, order.preview)) return true;
+  } catch { /* Превью остаётся доступным из сохранённых данных браузера. */ }
+  return "preview-local";
+}
+
+function restoreLastOrderLink() {
+  const latest = window.FormiOrderInfo.readRecent()[0];
+  lastOrderLink.hidden = !latest;
+  if (latest) lastOrderLink.href = customerOrderUrl(latest.key);
+}
+
+async function copyCurrentOrderLink() {
+  const value = resultOrderLink.dataset.orderUrl || resultOrderLink.href;
+  try {
+    await navigator.clipboard.writeText(value);
+    copyOrderLinkButton.textContent = "Ссылка скопирована ✓";
+    setTimeout(() => { copyOrderLinkButton.textContent = "Скопировать ссылку"; }, 1800);
+  } catch {
+    window.prompt("Скопируй ссылку заказа:", value);
+  }
+}
+
+async function postCustomerStatus(collection, value) {
+  if (!/^o[a-f0-9]{24}$/.test(collection)) throw new Error("Не получилось создать ссылку заказа.");
+  const response = await fetch(`${DATA_URL}/${encodeURIComponent(collection)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value)
+  });
+  const data = await readJson(response);
+  if (!response.ok || !data.ok) throw serverError(response.status, data);
+  return data.id;
+}
+
+function orderStatusCollection(accessKey) {
+  return `o${String(accessKey || "").slice(0, 24)}`;
+}
+
+function renderProgress(selfPrint) {
+  const steps = [
+    ["Подготовка модели", "Владелец подготовит 3D-файл."],
+    selfPrint
+      ? ["Скачивание STL", "Файл появится на странице заказа."]
+      : ["Передача на печать", "Владелец отправит готовую модель на печать."]
+  ];
+  resultProgress.replaceChildren(...steps.map(([title, text], index) => {
+    const item = document.createElement("li");
+    const number = document.createElement("span");
+    number.textContent = String(index + 1);
+    const copy = document.createElement("div");
+    const heading = document.createElement("b");
+    heading.textContent = title;
+    const note = document.createElement("small");
+    note.textContent = text;
+    copy.append(heading, note);
+    item.append(number, copy);
+    return item;
+  }));
+}
+
+function startAnotherOrder() {
+  if (activeResultImageUrl) URL.revokeObjectURL(activeResultImageUrl);
+  activeResultImageUrl = "";
+  resultSourceImage.removeAttribute("src");
+  resultPreviewImage.removeAttribute("src");
+  orderResult.hidden = true;
+  orderSection.hidden = false;
+  clientPreviewCard.hidden = true;
+  orderSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function showClientPreview(value) {
@@ -334,7 +548,7 @@ function serverError(status, data = {}) {
     404: "Хранилище не найдено — проверь код у наставника.",
     413: "Картинка слишком большая. Выбери другую.",
     415: "Нужна картинка в формате JPG, PNG или WEBP.",
-    422: data.error === "unsafe-image" ? "Фото людей не принимаем. Пришли питомца, игрушку, предмет или рисунок." : "Картинка не прошла проверку. Выбери другую.",
+    422: data.error === "unsafe-image" ? "AI не принимает фото людей и оружие. Пришли питомца, обычную игрушку, безопасный предмет или рисунок." : "Картинка не прошла проверку. Выбери другую.",
     429: "Слишком много отправок. Подожди минуту и попробуй снова.",
     409: "В хранилище закончилось место. Напиши наставнику make it."
   };

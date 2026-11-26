@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Уникальные 3D-фигурки для брендов, бизнеса и праздников">
   <title>Formi — фигурка, которой больше ни у кого нет</title>
-  <link rel="stylesheet" href="styles.css?v=preview-1">
+  <link rel="stylesheet" href="styles.css?v=compact-result-1">
 </head>
-<body>
+<body class="home-page">
   <header class="topbar">
     <a class="brand" href="#top" aria-label="Formi — на главную"><span>F</span> Formi</a>
-    <a class="top-link" href="#order">Создать фигурку</a>
+    <nav class="top-actions" aria-label="Действия">
+      <a class="top-link account-link" href="auth.html">Мои заказы</a>
+      <a class="top-link" href="#order">Создать фигурку</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -19,39 +22,93 @@
         <p class="eyebrow">ТВОЯ ИДЕЯ → ТВОЯ ФИГУРКА</p>
         <h1>Фигурка, которой <em>больше ни у кого нет</em></h1>
         <p class="lead">Для бренда, бизнеса или особенного праздника. Пришли фото, опиши идею или загрузи свой рисунок.</p>
-        <a class="button primary" href="#order">Начать бесплатно <span>→</span></a>
+        <div class="hero-tags" aria-label="Возможности"><span>по фото</span><span>по рисунку</span><span>по описанию</span></div>
+        <a class="button primary" href="#order">Создать свою фигурку</a>
         <p class="micro">Первая генерация — бесплатно</p>
+        <a class="order-return-link" id="lastOrderLink" href="order.html" hidden>Открыть последний заказ</a>
       </div>
-      <div class="hero-art" aria-hidden="true">
+      <div class="hero-art">
         <div class="orb orb-one"></div><div class="orb orb-two"></div>
-        <div class="figure-card">
+        <span class="orbit-label orbit-label-one">ИЗ ИДЕИ</span>
+        <span class="orbit-label orbit-label-two">В 3D</span>
+        <span class="hero-badge">ONE OF ONE</span>
+        <button class="figure-card" id="heroFigureButton" type="button" aria-label="Нажми, чтобы изменить характер фигурки" data-mood="pink">
           <span class="spark s1">✦</span><span class="spark s2">✦</span>
           <div class="mini-head"><i></i><i></i></div>
           <div class="mini-body"><b>F</b></div>
           <div class="mini-base">FORMI</div>
-        </div>
+        </button>
+        <p class="hero-reaction" id="heroReaction" aria-live="polite">Нажми на фигурку — она изменится</p>
       </div>
     </section>
 
-    <section class="steps section">
+    <div class="maker-ticker" aria-hidden="true"><div><span>ПРИДУМАЙ</span><i>✦</i><span>ЗАГРУЗИ</span><i>✦</i><span>СОЗДАЙ</span><i>✦</i><span>НАПЕЧАТАЙ</span><i>✦</i><span>ПРИДУМАЙ</span><i>✦</i><span>ЗАГРУЗИ</span><i>✦</i><span>СОЗДАЙ</span><i>✦</i><span>НАПЕЧАТАЙ</span></div></div>
+
+    <section class="idea-lab section" id="ideaLab">
+      <div class="idea-lab-copy">
+        <p class="eyebrow">МИНИ-ЛАБОРАТОРИЯ</p>
+        <h2>Смешай свою фигурку</h2>
+        <p>Выбирай героя, цвет и особую деталь. Мы соберём короткое описание для формы заказа.</p>
+        <div class="mixer-control" data-mixer-group="hero">
+          <b>Кто это?</b>
+          <div><button type="button" data-value="робот" aria-pressed="true">Робот</button><button type="button" data-value="дракон" aria-pressed="false">Дракон</button><button type="button" data-value="кот" aria-pressed="false">Кот</button></div>
+        </div>
+        <div class="mixer-control" data-mixer-group="color">
+          <b>Какого цвета?</b>
+          <div><button type="button" data-value="фиолетовый" data-color="violet" aria-pressed="true">Фиолетовый</button><button type="button" data-value="розовый" data-color="pink" aria-pressed="false">Розовый</button><button type="button" data-value="мятный" data-color="mint" aria-pressed="false">Мятный</button></div>
+        </div>
+        <div class="mixer-control" data-mixer-group="detail">
+          <b>Особая деталь?</b>
+          <div><button type="button" data-value="с короной" data-detail="crown" aria-pressed="true">Корона</button><button type="button" data-value="с крыльями" data-detail="wings" aria-pressed="false">Крылья</button><button type="button" data-value="с космическим рюкзаком" data-detail="pack" aria-pressed="false">Рюкзак</button></div>
+        </div>
+      </div>
+      <div class="mixer-stage">
+        <span class="mixer-stamp">ТВОЙ МИКС</span>
+        <div class="mixer-figure" id="mixerFigure" data-color="violet" data-detail="crown" aria-hidden="true">
+          <div class="mixer-extra"></div><div class="mixer-face"><i></i><i></i><span></span></div><div class="mixer-body">F</div>
+        </div>
+        <p id="mixerResult">Фиолетовый робот с короной</p>
+        <div class="mixer-actions"><button class="button mixer-random" id="randomizeMixer" type="button">Удиви меня</button><button class="button mixer-use" id="useMixerIdea" type="button">Использовать эту идею</button></div>
+      </div>
+    </section>
+
+    <section class="transform-lab section" id="transformLab">
+      <div class="transform-copy">
+        <p class="eyebrow">ПОПРОБУЙ САМ</p>
+        <h2>Проведи из эскиза в 3D</h2>
+        <p>Двигай ползунок и смотри, как плоская идея превращается в объёмную фигурку.</p>
+        <p class="transform-status" id="transformStatus" aria-live="polite">Пока больше похоже на эскиз</p>
+      </div>
+      <div class="comparison" id="comparison" style="--split:52%">
+        <div class="comparison-side comparison-sketch"><span>ЭСКИЗ</span><div class="sketch-creature"><i></i><i></i><b>F</b></div></div>
+        <div class="comparison-side comparison-model"><span>3D-МОДЕЛЬ</span><div class="model-creature"><div class="model-face"><i></i><i></i></div><b>F</b></div></div>
+        <div class="comparison-line" aria-hidden="true"><span>↔</span></div>
+        <label class="comparison-control" for="transformRange">Степень превращения
+          <input id="transformRange" type="range" min="5" max="95" value="52">
+        </label>
+      </div>
+    </section>
+
+    <section class="steps section" id="steps">
       <p class="eyebrow">КАК ЭТО РАБОТАЕТ</p>
       <h2>От идеи до печати</h2>
       <div class="step-grid">
-        <article><span>01</span><div class="step-icon">✎</div><h3>Расскажи идею</h3><p>Фото, описание или рисунок — выбираешь ты.</p></article>
-        <article><span>02</span><div class="step-icon">✦</div><h3>Мы подготовим модель</h3><p>Заказ попадёт владельцу, который запустит создание 3D.</p></article>
-        <article><span>03</span><div class="step-icon">◒</div><h3>Напечатай</h3><p>Самостоятельно или закажи печать вместе с моделью.</p></article>
+        <article><span>ИДЕЯ</span><div class="step-icon">✎</div><h3>Расскажи идею</h3><p>Фото, описание или рисунок — выбираешь ты.</p><button class="step-more" type="button" aria-expanded="false">Показать подсказку</button><p class="step-tip" hidden>Чем заметнее детали и цвета, тем понятнее получится будущая фигурка.</p></article>
+        <article><span>3D</span><div class="step-icon">✦</div><h3>Мы подготовим модель</h3><p>Заказ попадёт владельцу, который запустит создание 3D.</p><button class="step-more" type="button" aria-expanded="false">Показать подсказку</button><p class="step-tip" hidden>Сначала появится превью, а готовую 3D-модель запускает владелец.</p></article>
+        <article><span>ПЕЧАТЬ</span><div class="step-icon">◒</div><h3>Напечатай</h3><p>Самостоятельно или закажи печать вместе с моделью.</p><button class="step-more" type="button" aria-expanded="false">Показать подсказку</button><p class="step-tip" hidden>Для своего принтера можно скачать STL со страницы личного заказа.</p></article>
       </div>
     </section>
 
     <section class="pricing section">
       <div><p class="eyebrow">ПРОСТЫЕ ЦЕНЫ</p><h2>Первая — в подарок</h2><p>Проверь идею бесплатно, а потом выбери нужное количество генераций.</p></div>
       <div class="price-grid">
-        <div class="price featured"><strong>1</strong><span>первая генерация</span><b>Бесплатно</b></div>
-        <div class="price"><strong>+1</strong><span>ещё одна генерация</span><b>300 ₸</b></div>
-        <div class="price"><strong>5</strong><span>генераций</span><b>1 500 ₸</b></div>
-        <div class="price"><strong>15</strong><span>генераций</span><b>5 000 ₸</b></div>
-        <div class="price"><strong>35</strong><span>генераций</span><b>10 500 ₸</b></div>
-        <div class="price"><strong>100</strong><span>генераций</span><b>29 990 ₸</b></div>
+        <button class="price featured selected" type="button" data-pack="Первая генерация — бесплатно" aria-pressed="true"><strong>1</strong><span>первая генерация</span><b>Бесплатно</b></button>
+        <button class="price" type="button" data-pack="Ещё одна генерация — 300 ₸" aria-pressed="false"><strong>+1</strong><span>ещё одна генерация</span><b>300 ₸</b></button>
+        <button class="price" type="button" data-pack="5 генераций — 1 500 ₸" aria-pressed="false"><strong>5</strong><span>генераций</span><b>1 500 ₸</b></button>
+        <button class="price" type="button" data-pack="15 генераций — 5 000 ₸" aria-pressed="false"><strong>15</strong><span>генераций</span><b>5 000 ₸</b></button>
+        <button class="price" type="button" data-pack="35 генераций — 10 500 ₸" aria-pressed="false"><strong>35</strong><span>генераций</span><b>10 500 ₸</b></button>
+        <button class="price" type="button" data-pack="100 генераций — 29 990 ₸" aria-pressed="false"><strong>100</strong><span>генераций</span><b>29 990 ₸</b></button>
+        <div class="price-choice"><p id="priceChoice">Выбрано: первая генерация — бесплатно</p><button type="button" id="usePriceChoice">Перейти к заказу</button></div>
       </div>
     </section>
 
@@ -64,6 +121,10 @@
       </div>
 
       <form class="order-form" id="orderForm" novalidate>
+        <div class="order-meter" aria-live="polite">
+          <div><span id="orderMeterBar"></span></div>
+          <p><b id="orderMeterValue">50%</b><span id="orderMeterText">Добавь картинку или описание</span></p>
+        </div>
         <fieldset>
           <legend>1. Из чего создать фигурку?</legend>
           <div class="choice-grid source-choices">
@@ -117,7 +178,7 @@
         <label class="field-title" for="noteInput">Что ещё важно? <span>необязательно</span></label>
         <textarea id="noteInput" maxlength="500" rows="3" placeholder="Цвета, детали, размер или повод"></textarea>
 
-        <button class="button primary submit" id="submitButton" type="submit">Отправить заказ <span>→</span></button>
+        <button class="button primary submit" id="submitButton" type="submit">Отправить заказ</button>
         <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
         <div class="client-preview" id="clientPreviewCard" hidden>
           <p class="eyebrow">ТВОЯ БУДУЩАЯ ФИГУРКА</p>
@@ -129,10 +190,48 @@
         </div>
       </form>
     </section>
+
+    <section class="order-result section" id="orderResult" aria-labelledby="resultTitle" hidden>
+      <div class="result-heading">
+        <h2 id="resultTitle" tabindex="-1">Заказ принят</h2>
+        <span class="status-badge" id="resultOrderNumber" hidden></span>
+      </div>
+      <div class="result-order-actions">
+        <a class="button order-page-button" id="resultOrderLink" href="order.html">Открыть мой заказ</a>
+        <button class="ghost-button" id="copyOrderLinkButton" type="button">Скопировать ссылку</button>
+        <button class="ghost-button" id="createAnotherButton" type="button">Создать ещё фигурку</button>
+      </div>
+      <p class="result-note form-status error" id="resultNote" role="status" hidden></p>
+      <p class="result-note form-status" id="resultAccountNote" role="status" hidden></p>
+
+      <div class="result-grid">
+        <article class="result-card result-source-card">
+          <h3>Твоя идея</h3>
+          <div class="result-image-box" id="resultSourceImageBox" hidden><img id="resultSourceImage" alt="Картинка заказа"></div>
+          <dl class="result-details">
+            <div><dt>Источник</dt><dd id="resultSourceType">—</dd></div>
+            <div><dt>Печать</dt><dd id="resultPrintChoice">—</dd></div>
+            <div id="resultDescriptionRow" hidden><dt>Описание</dt><dd id="resultDescription">—</dd></div>
+            <div id="resultOrderNoteRow" hidden><dt>Пожелания</dt><dd id="resultOrderNote"></dd></div>
+          </dl>
+          <h3 class="result-next-heading">Что дальше</h3>
+          <ol class="order-progress" id="resultProgress"></ol>
+        </article>
+
+        <article class="result-card result-preview" id="resultPreviewBlock" hidden>
+          <h3>AI-превью фигурки</h3>
+          <p>Это картинка, 3D-файл появится после подготовки модели.</p>
+          <img id="resultPreviewImage" alt="AI-превью будущей фигурки">
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer><a class="brand" href="#top"><span>F</span> Formi</a><p>Уникальные идеи становятся настоящими.</p></footer>
   <script src="ai.js?v=1"></script>
-  <script src="app.js?v=u-kdcgdyns-preview-2"></script>
+  <script src="order-info.js?v=1"></script>
+  <script src="auth-common.js?v=order-preview-1"></script>
+  <script src="app.js?v=order-preview-1"></script>
+  <script src="interactions.js?v=compact-header-1"></script>
 </body>
 </html>

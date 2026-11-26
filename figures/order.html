@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Статус заказа 3D-фигурки Formi">
+  <title>Formi — мой заказ</title>
+  <link rel="stylesheet" href="styles.css?v=order-details-1">
+</head>
+<body class="customer-order-page">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span>F</span> Formi</a>
+    <nav class="top-actions" aria-label="Действия"><a class="top-link account-link" href="auth.html">Мои заказы</a><a class="top-link" href="index.html#order">Создать ещё</a></nav>
+  </header>
+
+  <main class="customer-order-shell section">
+    <section class="customer-order-hero">
+      <h1 id="customerOrderTitle">Заказ</h1>
+      <span class="status-badge" id="customerStatusBadge" role="status">Проверяем статус</span>
+      <p id="customerOrderLead" hidden></p>
+    </section>
+
+    <div class="order-save" id="orderSave" hidden>
+      <a class="button primary" id="orderSaveLogin" href="auth.html" hidden>Войти, чтобы сохранить заказ</a>
+      <button class="button primary" id="orderSaveButton" type="button" hidden>Добавить в мои заказы</button>
+      <a class="ghost-button" id="orderSavedLink" href="auth.html" hidden>Открыть мои заказы</a>
+      <p class="form-status" id="orderSaveMessage" role="status" aria-live="polite"></p>
+    </div>
+
+    <section class="customer-order-grid" id="customerOrderDetails">
+      <div class="customer-order-contents">
+        <article class="result-card customer-summary" id="customerSummary" hidden>
+          <h2>Твоя фигурка</h2>
+          <p class="customer-summary-text" id="customerSummaryText"></p>
+          <p class="customer-summary-meta" id="customerSummaryMeta"></p>
+          <figure id="customerPreview" hidden>
+            <img id="customerPreviewImage" alt="AI-превью фигурки">
+            <figcaption>AI-превью идеи</figcaption>
+          </figure>
+        </article>
+        <article class="result-card customer-model-card" id="customerModelCard" hidden>
+          <p class="result-label">3D-МОДЕЛЬ</p>
+          <div class="customer-model-ready">
+            <img id="customerModelImage" alt="Превью готовой 3D-модели" hidden>
+            <a class="button primary customer-download" id="customerDownloadLink" href="#" download>Скачать STL</a>
+            <p class="customer-download-note" id="customerDownloadNote"></p>
+            <p>Публичная ссылка на файл работает 30 дней.</p>
+          </div>
+        </article>
+      </div>
+
+      <article class="result-card">
+        <p class="result-label">ГОТОВНОСТЬ</p>
+        <ol class="order-progress" id="customerProgress"></ol>
+        <p class="customer-updated" id="customerUpdated" hidden></p>
+        <button class="ghost-button" id="refreshStatusButton" type="button">Обновить статус</button>
+        <p class="form-status customer-status-message" id="customerStatusMessage" role="status"></p>
+      </article>
+    </section>
+
+    <div class="customer-link-box" id="customerLinkBox">
+      <div><b>Сохрани эту страницу</b><p>У каждого заказа своя отдельная секретная ссылка.</p></div>
+      <button class="ghost-button" id="copyCustomerLinkButton" type="button">Скопировать ссылку</button>
+    </div>
+  </main>
+
+  <script src="order-info.js?v=1"></script>
+  <script src="auth-common.js?v=order-preview-1"></script>
+  <script src="order-status.js?v=1"></script>
+
+  <script src="order.js?v=order-preview-1"></script>
+</body>
+</html>
