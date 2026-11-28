@@ -3,6 +3,9 @@ const authIntro = document.querySelector("#authIntro");
 const accountPanel = document.querySelector("#accountPanel");
 const loginForm = document.querySelector("#loginForm");
 const registerForm = document.querySelector("#registerForm");
+const printName = document.querySelector("#printName");
+const printNameLabel = document.querySelector("#printNameLabel");
+const registerButton = registerForm.querySelector("button[type=submit]");
 const showLogin = document.querySelector("#showLogin");
 const showRegister = document.querySelector("#showRegister");
 const loginMessage = document.querySelector("#loginMessage");
@@ -43,6 +46,21 @@ logoutButton.addEventListener("click", () => {
 if (window.FormiAuth.currentUser()) {
   if (returnUrl) window.location.replace(returnUrl);
   else showAccount();
+} else if (returnUrl) {
+  showPrintName();
+}
+
+async function showPrintName() {
+  registerButton.disabled = true;
+  try {
+    const key = new URL(returnUrl).searchParams.get("key");
+    const order = await window.FormiOrderStatus.load(key, AbortSignal.timeout(5000));
+    if (order?.printChoice !== "order") return;
+    printNameLabel.hidden = false;
+    printName.hidden = false;
+    printName.required = true;
+  } catch { /* Если статус сейчас недоступен, обычная регистрация продолжает работать. */ }
+  finally { registerButton.disabled = false; }
 }
 
 async function handleLogin(event) {
@@ -71,7 +89,7 @@ async function handleRegister(event) {
   setMessage(registerMessage, "Создаём аккаунт…");
   setFormDisabled(registerForm, true);
   try {
-    await window.FormiAuth.createAccount(registerForm.elements.username.value, password);
+    await window.FormiAuth.createAccount(registerForm.elements.username.value, password, printName.hidden ? undefined : printName.value);
     registerForm.reset();
     if (returnUrl) return window.location.replace(returnUrl);
     await showAccount();

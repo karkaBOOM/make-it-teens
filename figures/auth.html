@@ -34,6 +34,8 @@
       </form>
 
       <form class="auth-card" id="registerForm" hidden>
+        <label id="printNameLabel" for="printName" hidden>Имя для заказа</label>
+        <input id="printName" name="first-name" autocomplete="given-name" maxlength="40" hidden>
         <label for="registerName">Придумай ник</label>
         <input id="registerName" name="username" autocomplete="username" aria-describedby="registerNameHint" required minlength="3" maxlength="24">
         <small id="registerNameHint">3–24 символа. Можно буквы, цифры, дефис и подчёркивание. Не используй личные данные.</small>
@@ -77,9 +79,9 @@
   </main>
 
   <script src="order-info.js?v=1"></script>
-  <script src="auth-common.js?v=order-preview-1"></script>
+  <script src="auth-common.js?v=print-name-1"></script>
   <script src="order-status.js?v=1"></script>
   <script src="order-game.js?v=my-orders-1"></script>
-  <script src="auth.js?v=order-details-1"></script>
+  <script src="auth.js?v=print-name-1"></script>
 </body>
 </html>

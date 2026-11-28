@@ -80,15 +80,20 @@
     if (!response.ok || !data.ok) throw new Error("Не получилось сохранить аккаунт.");
   }
 
-  async function createAccount(loginValue, passwordValue) {
+  async function createAccount(loginValue, passwordValue, firstNameValue) {
     const login = validateLogin(loginValue);
     const password = validatePassword(passwordValue);
+    const firstName = String(firstNameValue ?? "").trim();
+    if (firstNameValue !== undefined && !/^[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*$/u.test(firstName)) {
+      throw new Error("Укажи только имя, без фамилии и контактов.");
+    }
+    if (firstName.length > 40) throw new Error("В имени может быть до 40 символов.");
     const collection = await collectionForLogin(login);
     if ((await loadRecords(collection)).length) throw new Error("Такой ник уже занят.");
     const saltBytes = crypto.getRandomValues(new Uint8Array(16));
     const key = await deriveKey(password, saltBytes);
     const session = { login, collection, salt: bytesToBase64(saltBytes), key };
-    await saveRecord(session, { login, orders: [], createdAt: new Date().toISOString() });
+    await saveRecord(session, { login, ...(firstName && { firstName }), orders: [], createdAt: new Date().toISOString() });
     await saveSession(session);
     return login;
   }
