@@ -5,6 +5,11 @@ const PREVIEW_URL = "https://teens.make-it.kz/api/preview/u-kdcgdyns";
 
 const form = document.querySelector("#orderForm");
 const sourceInputs = [...document.querySelectorAll('input[name="sourceType"]')];
+const printInputs = [...document.querySelectorAll('input[name="printChoice"]')];
+const contactFields = document.querySelector("#printContactFields");
+const contactName = document.querySelector("#printContactName");
+const contactPhone = document.querySelector("#printContactPhone");
+const contactEmail = document.querySelector("#printContactEmail");
 const fileBlock = document.querySelector("#fileBlock");
 const descriptionBlock = document.querySelector("#descriptionBlock");
 const drawingBlock = document.querySelector("#drawingBlock");
@@ -52,6 +57,8 @@ let erasing = false;
 let activeResultImageUrl = "";
 
 sourceInputs.forEach(input => input.addEventListener("change", updateSourceFields));
+printInputs.forEach(input => input.addEventListener("change", updateContactFields));
+updateContactFields();
 imageInput.addEventListener("change", showPreview);
 descriptionInput.addEventListener("input", () => { descriptionCount.textContent = descriptionInput.value.length; });
 form.addEventListener("submit", submitOrder);
@@ -68,6 +75,39 @@ function updateSourceFields() {
   descriptionBlock.hidden = !isDescription;
   drawingBlock.hidden = !isDrawing;
   setStatus("");
+}
+
+function updateContactFields() {
+  const needsContact = selected("printChoice") === "order";
+  contactFields.hidden = !needsContact;
+  contactFields.disabled = !needsContact;
+}
+
+function readPrintContact() {
+  const name = contactName.value.trim();
+  const phone = contactPhone.value.trim();
+  const email = contactEmail.value.trim();
+  if (!/^[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*$/u.test(name) || name.length > 40) {
+    setStatus("Укажи имя, без фамилии.", "error");
+    contactName.focus();
+    return null;
+  }
+  const digits = phone.replace(/\D/g, "");
+  if (!/^\+?[\d(). -]+$/.test(phone) || digits.length < 7 || digits.length > 15 || phone.length > 32) {
+    setStatus("Проверь номер телефона: в нём должно быть от 7 до 15 цифр.", "error");
+    contactPhone.focus();
+    return null;
+  }
+  if (!email || email.length > 254 || !contactEmail.validity.valid) {
+    setStatus("Укажи действующий адрес электронной почты.", "error");
+    contactEmail.focus();
+    return null;
+  }
+  return { name, phone, email };
+}
+
+function hasContactText(text) {
+  return /[^\s@]+@[^\s@]+\.[^\s@]+|\d(?:[ .()\u00a0-]*\d){6}/.test(text);
 }
 
 function setupDrawing() {
@@ -168,6 +208,11 @@ async function submitOrder(event) {
   if (sourceType === "photo" && !originalFile) return setStatus("Добавь картинку для заказа.", "error");
   if (sourceType === "drawing" && !drawingTouched) return setStatus("Сначала нарисуй свою фигурку.", "error");
   if (originalFile && !originalFile.type.startsWith("image/")) return setStatus("Можно отправить только картинку.", "error");
+  if (hasContactText(description) || hasContactText(note)) {
+    return setStatus("Убери телефон и почту из описания и пожеланий.", "error");
+  }
+  const contact = printChoice === "order" ? readPrintContact() : null;
+  if (printChoice === "order" && !contact) return;
 
   submitButton.disabled = true;
   submitButton.textContent = "Отправляю…";
@@ -214,6 +259,7 @@ async function submitOrder(event) {
         sourceType,
         description,
         printChoice,
+        ...(contact && { contact }),
         note,
         imageId,
         imageData,
@@ -261,6 +307,7 @@ async function submitOrder(event) {
     });
     form.reset();
     updateSourceFields();
+    updateContactFields();
     clearPreview();
     clearDrawing();
     descriptionCount.textContent = "0";
@@ -550,6 +597,7 @@ function serverError(status, data = {}) {
     415: "Нужна картинка в формате JPG, PNG или WEBP.",
     422: data.error === "unsafe-image" ? "AI не принимает фото людей и оружие. Пришли питомца, обычную игрушку, безопасный предмет или рисунок." : "Картинка не прошла проверку. Выбери другую.",
     429: "Слишком много отправок. Подожди минуту и попробуй снова.",
+    451: "Хранилище отклонило данные заказа. Введённое осталось в форме.",
     409: "В хранилище закончилось место. Напиши наставнику make it."
   };
   return new Error(messages[status] || "Не получилось отправить заказ. Проверь связь и попробуй ещё раз — введённое сохранилось.");

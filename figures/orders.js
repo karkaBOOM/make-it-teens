@@ -108,6 +108,15 @@ function createOrderCard(item, code) {
   info.append(detail("Печать", value.printChoice === "self" ? "Самостоятельно" : "Заказать печать"));
   if (value.description) info.append(detail("Описание", value.description));
   if (value.note) info.append(detail("Важно", value.note));
+  if (value.printChoice === "order" && value.contact) {
+    const contact = element("section", "owner-order-contact");
+    contact.append(element("h3", "", "Контакты для печати"));
+    for (const [key, label] of [["name", "Имя"], ["phone", "Телефон"], ["email", "Почта"]]) {
+      const text = value.contact[key];
+      if (typeof text === "string" && text.trim()) contact.append(detail(label, text));
+    }
+    if (contact.childElementCount > 1) info.append(contact);
+  }
   info.append(createModelPanel(id, value, code));
   if (value.printChoice !== "self") info.append(createPrintAction(id, value));
   card.append(imageBox, info);

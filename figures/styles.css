@@ -256,6 +256,31 @@
 }
 .order-save .form-status { margin: 0; }
 .order-save .form-status:empty { display: none; }
+.print-contact-fields {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.print-contact-fields p { margin: 0; color: var(--muted); font-size: 14px; }
+.print-contact-fields .field-title { margin: 6px 0 0; }
+.print-contact-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+.owner-order-contact {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.owner-order-contact h3 { font-size: 15px; margin: 0 0 6px; }
 @media (max-width: 560px) {
   .home-page .top-actions {
     flex-wrap: wrap;
